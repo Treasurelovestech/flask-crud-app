@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Dashboard — Manage Your Tasks Efficiently</title>
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070b13;
+            --card-bg: #111827;
+            --sidebar-bg: #0d1321;
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary-accent: #3b82f6;
+            --primary-hover: #2563eb;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .sidebar-brand {
+            padding: 1.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-brand-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .menu-link:hover, .menu-link.active {
+            background-color: rgba(59, 130, 246, 0.08);
+            color: #60a5fa;
+        }
+
+        .sidebar-footer {
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        /* Main Content Layout */
+        .main-wrapper {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-navbar {
+            height: 70px;
+            background-color: rgba(11, 18, 27, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .main-content {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        /* Widgets/Cards styling */
+        .stats-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stats-card-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+            font-family: var(--font-mono);
+        }
+
+        .workspace-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+        }
+
+        .workspace-card h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Custom badge sizes */
+        .badge-custom {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+            padding: 0.3rem 0.65rem;
+            border-radius: 6px;
+        }
+
+        .priority-high { background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .priority-medium { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .priority-low { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+        /* Tables/Lists */
+        .record-table {
+            width: 100%;
+            vertical-align: middle;
+        }
+
+        .record-table th {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 15px;
+        }
+
+        .record-table td {
+            padding: 14px 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: #e5e7eb;
+        }
+
+        .record-row:hover {
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .record-title-text {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .record-row.completed-row .record-title-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Form setups */
+        .form-control-custom {
+            background-color: #0c111e !important;
+            border: 1px solid var(--border-color) !important;
+            color: #ffffff !important;
+            border-radius: 8px !important;
+            font-size: 0.875rem !important;
+            padding: 0.6rem 0.85rem !important;
+        }
+
+        .form-control-custom::placeholder {
+            color: #4b5563;
+        }
+
+        .form-control-custom:focus {
+            border-color: var(--primary-accent) !important;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2) !important;
+        }
+
+        /* Custom buttons styling */
+        .btn-custom-primary {
+            background-color: var(--primary-accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-custom-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-custom-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-custom-outline:hover {
+            background-color: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+
+        /* Pagination custom sizes */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show-mobile {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+                width: 100%;
+            }
+            .main-navbar {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation Layout -->
+    <div class="sidebar" id="sidebarContainer">
+        <div class="sidebar-brand">
+            <div style="font-size: 1.4rem;">🌊</div>
+            <div class="sidebar-brand-text">Task Dashboard</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="/" class="menu-link active">
+                📊 Task Dashboard
+            </a>
+            {% if user.role == 'admin' %}
+            <a href="/admin/dashboard" class="menu-link" style="color: #60a5fa; background-color: rgba(59, 130, 246, 0.05);">
+                🛡️ Administrative Panel
+            </a>
+            {% endif %}
+            <a href="/profile/edit" class="menu-link">
+                ⚙️ Profile & Password
+            </a>
+            <a href="/logout" class="menu-link text-danger mt-auto">
+                🚪 End Session (Logout)
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div>User: {{ user.profile.full_name }}</div>
+            <div class="text-truncate">Email: {{ user.email }}</div>
+            <div style="font-family: var(--font-mono); font-size: 10px;" class="mt-1">Role: {{ user.role.upper() }}</div>
+        </div>
+    </div>
+
+    <!-- Main Section Wrapper -->
+    <div class="main-wrapper">
+        <!-- Dashboard Top Navbar -->
+        <nav class="main-navbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-light btn-sm d-lg-none me-2" onclick="toggleMobileSidebar()" id="sidebarToggler">
+                    ☰ Menu
+                </button>
+                <div class="fw-bold d-none d-md-block" style="font-size: 0.95rem; color: #a1b0cb;">
+                    📌 Access Tier: <span class="badge bg-primary text-uppercase">{{ user.role }}</span>
+                </div>
+            </div>
+
+            <!-- Profile and Notifications in Top Bar -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Notifications dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-dark position-relative py-1 px-2 border border-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.85rem;">
+                        🔔 Alerts
+                        {% if notifications %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                {{ notifications | length }}
+                            </span>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-3 bg-dark border border-secondary text-white" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary">
+                            <h6 class="m-0 text-white font-weight-bold">System Alerts</h6>
+                            {% if notifications %}
+                                <form action="/notifications/clear" method="POST" class="m-0">
+                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" style="font-size: 0.75rem;">Clear All</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                        <ul class="list-unstyled m-0 d-flex flex-column gap-2" style="font-size: 0.8rem;">
+                            {% if notifications %}
+                                {% for item in notifications %}
+                                    <li class="p-2 border border-secondary-subtle rounded text-muted-subtle" style="background-color: rgba(255,255,255,0.03);">
+                                        <div class="text-white">{{ item.message }}</div>
+                                        <div class="text-end" style="font-size: 0.65rem; color:#6b7280;">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                                    </li>
+                                {% endfor %}
+                            {% else %}
+                                <li class="text-center text-muted fst-italic py-3">No active notifications.</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Live profile header info -->
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ user.profile.avatar_url or 'https://api.dicebear.com/7.x/initials/svg?seed=' ~ user.profile.full_name }}" class="rounded-circle border border-primary" width="36" height="36" alt="Avatar">
+                    <div class="d-none d-sm-block">
+                        <div class="fw-bold line-clamp" style="font-size: 0.85rem; max-width: 130px;">{{ user.profile.full_name }}</div>
+                        <div class="small text-muted" style="font-size: 0.7rem; font-family: var(--font-mono);">
+                            Last log: {{ user.last_login_at.strftime('%H:%M:%S') if user.last_login_at else 'Just now' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Workspace Dashboard Content -->
+        <div class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert" style="background-color: rgba(17, 24, 39, 0.85); color: #fff; border-color: var(--border-color);">
+                            {{ message }}
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- 1. Stats Bento-Grid row -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <span class="stats-card-label">📁 Tasks Total</span>
+                        <div class="stats-card-value">{{ stats.total }}</div>
+                        <span class="small text-muted" style="font-size: 0.725rem;">Total items</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <span class="stats-card-label">✅ Completed tasks</span>
+                        <div class="stats-card-value text-success">{{ stats.completed }}</div>
+                        <span class="small text-muted" style="font-size: 0.725rem;">Validated done</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <span class="stats-card-label">⌛ Pending tasks</span>
+                        <div class="stats-card-value text-warning">{{ stats.pending }}</div>
+                        <span class="small text-muted" style="font-size: 0.725rem;">Outstanding efforts</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <span class="stats-card-label">📈 Completion rate</span>
+                        <div class="stats-card-value text-primary">{{ stats.completion_rate }}%</div>
+                        <!-- Simple Progress Mini-bar -->
+                        <div class="progress mt-1" style="height: 4px; background-color: rgba(255,255,255,0.1);">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ stats.completion_rate }}%" aria-valuenow="{{ stats.completion_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Integrated Create / Add Task Card Form -->
+            <div class="workspace-card mb-4">
+                <h2 class="mb-3 text-white">✨ Instatiate New Database Task</h2>
+                <form id="taskflow-task-form">
+                    <div class="row g-3">
+                        <div class="col-md-6 col-12">
+                            <label class="form-label small font-weight-bold text-muted text-uppercase" style="font-size: 10px;">Task Title *</label>
+                            <input type="text" id="title-input" class="form-control form-control-custom" placeholder="Run database schema migrations..." required>
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small font-weight-bold text-muted text-uppercase m-0" style="font-size: 10px; line-height: 1.5;">Task Description</label>
+                                <div class="d-flex gap-1">
+                                    <button type="button" id="mic-btn" class="btn btn-sm btn-outline-danger py-0 px-1.5" style="font-size: 10px; border-radius: 4px; height: 18px; line-height: 1;" onclick="toggleFlaskVoiceRecording()">
+                                        🎙️ Speak Memo
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-info py-0 px-1.5" style="font-size: 10px; border-radius: 4px; height: 18px; line-height: 1;" onclick="simulateFlaskVoiceTranscription()">
+                                        ✨ Simulate
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="text" id="desc-input" class="form-control form-control-custom" placeholder="Instantiate reminders and set indexes on metadata columns...">
+                            <div id="mic-status" class="text-danger mt-1 font-weight-bold animate-pulse" style="font-size: 9px; display: none;">
+                                🔴 Recording live... Speak into your microphone. Click &quot;Speak Memo&quot; to stop.
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small font-weight-bold text-muted text-uppercase" style="font-size: 10px;">Select Category</label>
+                            <select id="category-select" class="form-select form-control-custom">
+                                <option value="">-- No Category --</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small font-weight-bold text-muted text-uppercase" style="font-size: 10px;">Priority level</label>
+                            <select id="priority-select" class="form-select form-control-custom">
+                                <option value="LOW">Low Level</option>
+                                <option value="MEDIUM" selected>Medium Level</option>
+                                <option value="HIGH">High Level</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <label class="form-label small font-weight-bold text-muted text-uppercase" style="font-size: 10px;">Status</label>
+                            <select id="status-select" class="form-select form-control-custom">
+                                <option value="Pending" selected>Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <label class="form-label small font-weight-bold text-muted text-uppercase" style="font-size: 10px;">Due date deadline</label>
+                            <input type="date" id="deadline-input" class="form-control form-control-custom">
+                        </div>
+                        <div class="col-md-2 col-12">
+                            <label class="form-label small font-weight-bold text-muted text-uppercase" style="font-size: 10px;">Due Time</label>
+                            <input type="text" id="due-time-input" class="form-control form-control-custom" placeholder="e.g. 5:00 PM">
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn-custom-primary">Save Task Record</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 3. Dynamic Filtering Controls -->
+            <div class="workspace-card mb-4" style="background-color: rgba(17, 24, 39, 0.4);">
+                <h2>🔍 Query Search, Multi-Stage Filters & Controls</h2>
+                <form method="GET" action="/" class="row g-3">
+                    <div class="col-md-3 col-12">
+                        <input type="text" name="q" placeholder="Text matching term..." value="{{ filters.q or '' }}" class="form-control form-control-custom">
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <select name="category_id" class="form-select form-control-custom">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if filters.category_id | string == cat.id | string %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <select name="priority" class="form-select form-control-custom">
+                            <option value="">All Priorities</option>
+                            <option value="LOW" {% if filters.priority == 'LOW' %}selected{% endif %}>Low</option>
+                            <option value="MEDIUM" {% if filters.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                            <option value="HIGH" {% if filters.priority == 'HIGH' %}selected{% endif %}>High</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <select name="status" class="form-select form-control-custom">
+                            <option value="">All Statuses</option>
+                            <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending Only</option>
+                            <option value="completed" {% if filters.status == 'completed' %}selected{% endif %}>Completed Only</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6 d-flex gap-2 align-items-end">
+                        <button type="submit" class="btn btn-dark w-full border border-secondary" style="font-size: 0.825rem; font-weight: 600;">Filter</button>
+                        <a href="/" class="btn btn-outline-secondary w-full d-flex align-items-center justify-content-center" style="font-size: 0.825rem;">Clear</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 4. Records list -->
+            <div class="workspace-card">
+                <h2>📋 Active User Records Table</h2>
+                <div class="table-responsive">
+                    <table class="table record-table text-white">
+                        <thead>
+                            <tr>
+                                <th style="width: 45%;">Record & Description</th>
+                                <th style="width: 15%;">Category</th>
+                                <th style="width: 15%;">Priority</th>
+                                <th style="width: 25%;" class="text-end">Actions / Alert Scheduling</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if todos %}
+                                {% for todo in todos %}
+                                    <tr class="record-row {% if todo.completed %}completed-row{% endif %}">
+                                        <td>
+                                            <div class="d-flex gap-2 align-items-start">
+                                                <input type="checkbox" class="form-check-input border-secondary" style="width: 1.1rem; height: 1.1rem; cursor: pointer; margin-top: 0.15rem;" {% if todo.completed %}checked{% endif %} onclick="toggleTask({{ todo.id }})">
+                                                <div>
+                                                    <span class="record-title-text text-white">{{ todo.title }}</span>
+                                                    {% if todo.description %}
+                                                        <div class="small text-muted py-1" style="font-size: 0.825rem;">{{ todo.description }}</div>
+                                                    {% endif %}
+                                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                                        <span class="badge" style="font-size: 0.65rem; background-color: rgba(255,255,255,0.05); color: #d1d5db; border: 1px solid rgba(255,255,255,0.1);">
+                                                            🕒 Due Time: {{ todo.due_time or 'Anytime' }}
+                                                        </span>
+                                                        {% if todo.status == 'Completed' %}
+                                                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.65rem;">Completed</span>
+                                                        {% elif todo.status == 'In Progress' %}
+                                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.65rem;">In Progress</span>
+                                                        {% else %}
+                                                            <span class="badge bg-secondary-subtle text-light border border-secondary" style="font-size: 0.65rem;">Pending</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="small text-secondary mt-1.5" style="font-size: 0.725rem;">
+                                                        Created: {{ todo.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                                        {% if todo.last_updated %}
+                                                            | Updated: {{ todo.last_updated.strftime('%Y-%m-%d %H:%M') }}
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if todo.category_ref %}
+                                                <span class="badge" style="background-color: {{ todo.category_ref.color_hex }}20; color: {{ todo.category_ref.color_hex }}; border: 1px solid {{ todo.category_ref.color_hex }}40; font-family: var(--font-sans); font-size: 0.75rem;">
+                                                    {{ todo.category_ref.name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted small">—</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-custom priority-{{ todo.priority | lower }}">{{ todo.priority }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-column align-items-end gap-2">
+                                                <div class="d-flex gap-1">
+                                                    <button onclick="editTaskDetails({{ todo.id }}, '{{ todo.title | replace("'", "\\'") }}', '{{ (todo.description or '') | replace("'", "\\'") }}', '{{ todo.priority or 'MEDIUM' }}', '{{ todo.status or 'Pending' }}', '{{ (todo.due_time or '') | replace("'", "\\'") }}')" class="btn btn-outline-info btn-sm py-0 px-2" style="font-size: 0.75rem;">✏️ Edit Details</button>
+                                                    <form action="/api/tasks/{{ todo.id }}/delete" method="POST" class="m-0">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.75rem;">Delete</button>
+                                                    </form>
+                                                </div>
+
+                                                <!-- Reminders inline manager -->
+                                                <div class="card bg-black border border-secondary p-2 mt-1" style="width: 240px; border-radius: 8px;">
+                                                    <div class="small fw-bold text-muted border-bottom border-light pb-1 mb-1 d-flex justify-content-between align-items-center" style="font-size: 0.675rem;">
+                                                        <span>🚨 ALERTS SCHEDULED</span>
+                                                        <span class="badge bg-secondary">{{ todo.reminders | length }}</span>
+                                                    </div>
+                                                    {% if todo.reminders %}
+                                                        <ul class="list-unstyled p-0 m-0 mb-1 d-flex flex-column gap-1" style="font-size: 0.7rem;">
+                                                            {% for rem in todo.reminders %}
+                                                                <li class="d-flex justify-content-between align-items-center text-secondary border border-secondary rounded p-1" style="background-color: rgba(255,255,255,0.02);">
+                                                                    <span>⏰ {{ rem.reminder_time.strftime('%Y-%m-%d %H:%M') }}</span>
+                                                                    <form action="/api/reminders/{{ rem.id }}/delete" method="POST" class="m-0">
+                                                                        <button type="submit" class="btn btn-dark text-danger btn-sm p-0 border-0" style="font-size: 0.7rem; font-weight: bold;">×</button>
+                                                                    </form>
+                                                                </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    {% else %}
+                                                        <div class="text-center text-muted fst-italic py-1" style="font-size: 0.65rem;">No alerts scheduled.</div>
+                                                    {% endif %}
+                                                    <form action="/api/tasks/{{ todo.id }}/reminders" method="POST" class="m-0 d-flex gap-1">
+                                                        <input type="datetime-local" name="reminder_time" required class="form-control form-control-custom py-0 px-1" style="font-size: 0.7rem; height: 26px;">
+                                                        <button type="submit" class="btn btn-secondary btn-sm py-0 text-white" style="font-size: 0.65rem; height: 26px;">+ Add</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4 fst-italic">No database match records found. Optimize filters above or populate new tasks.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 5. Database Pagination Layout -->
+                {% if pagination and pagination.pages > 1 %}
+                    <div class="pagination-container">
+                        <span class="text-muted small">Showing Page {{ pagination.page }} of {{ pagination.pages }}</span>
+                        <ul class="pagination m-0 gap-1 pagination-sm">
+                            <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                                <a class="page-link bg-dark border-secondary text-white" href="{{ url_for('index', page=pagination.prev_num, q=filters.q, category_id=filters.category_id, priority=filters.priority, status=filters.status) }}">Prev</a>
+                            </li>
+                            {% for p in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                                {% if p %}
+                                    <li class="page-item {% if pagination.page == p %}active{% endif %}">
+                                        <a class="page-link {% if pagination.page == p %}bg-primary border-primary{% else %}bg-dark border-secondary{% endif %} text-white" href="{{ url_for('index', page=p, q=filters.q, category_id=filters.category_id, priority=filters.priority, status=filters.status) }}">{{ p }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link bg-dark border-secondary text-muted">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                                <a class="page-link bg-dark border-secondary text-white" href="{{ url_for('index', page=pagination.next_num, q=filters.q, category_id=filters.category_id, priority=filters.priority, status=filters.status) }}">Next</a>
+                            </li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Communication Client JS Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebarContainer');
+            sidebar.classList.toggle('show-mobile');
+        }
+
+        async function editTaskDetails(taskId, currentTitle, currentDesc, currentPriority, currentStatus, currentDueTime) {
+            const newTitle = prompt("Update Task Title:", currentTitle);
+            if (newTitle === null) return;
+            if (!newTitle.trim()) {
+                alert("Task title cannot be empty.");
+                return;
+            }
+            
+            const newDesc = prompt("Update Task Description:", currentDesc);
+            if (newDesc === null) return;
+            
+            const newPriority = prompt("Update Priority (LOW, MEDIUM, HIGH):", currentPriority);
+            if (newPriority === null) return;
+            const priorityUpper = newPriority.trim().toUpperCase();
+            if (priorityUpper && !['LOW', 'MEDIUM', 'HIGH'].includes(priorityUpper)) {
+                alert("Invalid priority LEVEL. Must be LOW, MEDIUM, or HIGH.");
+                return;
+            }
+            
+            const newStatus = prompt("Update Status (Pending, In Progress, Completed):", currentStatus);
+            if (newStatus === null) return;
+            const statusTrim = newStatus.trim();
+            if (statusTrim && !['Pending', 'In Progress', 'Completed'].includes(statusTrim)) {
+                alert("Invalid Status. Must be 'Pending', 'In Progress', or 'Completed'.");
+                return;
+            }
+            
+            const newDueTime = prompt("Update Due Time (Optional):", currentDueTime);
+            if (newDueTime === null) return;
+            
+            try {
+                const response = await fetch(`/api/tasks/${taskId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: newTitle.trim(),
+                        description: newDesc.trim(),
+                        priority: priorityUpper,
+                        status: statusTrim,
+                        due_time: newDueTime.trim() || null
+                    })
+                });
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    const errPayload = await response.json();
+                    alert("Validation Error: " + errPayload.error);
+                }
+            } catch (err) {
+                console.error("Transmission error editing task details:", err);
+            }
+        }
+
+        async function toggleTask(taskId) {
+            try {
+                const response = await fetch(`/api/tasks/${taskId}/toggle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (response.ok) {
+                    window.location.reload();
+                }
+            } catch (err) {
+                console.error("Transmission error toggling record status:", err);
+            }
+        }
+
+        let isFlaskRecording = false;
+        let flaskRecognition = null;
+
+        function toggleFlaskVoiceRecording() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Speech Recognition API is not supported in this browser. Please use Chrome/Safari/Edge, or click the Simulate button!");
+                return;
+            }
+
+            const micBtn = document.getElementById('mic-btn');
+            const micStatus = document.getElementById('mic-status');
+            const descInput = document.getElementById('desc-input');
+
+            if (isFlaskRecording) {
+                if (flaskRecognition) {
+                    flaskRecognition.stop();
+                }
+                stopFlaskRecordingState();
+            } else {
+                try {
+                    flaskRecognition = new SpeechRecognition();
+                    flaskRecognition.continuous = true;
+                    flaskRecognition.interimResults = true;
+                    flaskRecognition.lang = 'en-US';
+
+                    flaskRecognition.onstart = function() {
+                        isFlaskRecording = true;
+                        micBtn.innerHTML = "⏹️ Stop Speak";
+                        micBtn.style.backgroundColor = '#dc3545';
+                        micBtn.style.color = '#fff';
+                        micStatus.style.display = 'block';
+                    };
+
+                    flaskRecognition.onresult = function(event) {
+                        let finalResult = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) {
+                            if (event.results[i].isFinal) {
+                                finalResult += event.results[i][0].transcript;
+                            }
+                        }
+                        if (finalResult) {
+                            const trimmedResult = finalResult.trim();
+                            const currentVal = descInput.value.trim();
+                            descInput.value = currentVal ? currentVal + ' ' + trimmedResult : trimmedResult;
+                        }
+                    };
+
+                    flaskRecognition.onerror = function(event) {
+                        console.error(event);
+                        alert("Microphone Error or Blocked by Sandbox Iframe: " + (event.error || "Blocked"));
+                        stopFlaskRecordingState();
+                    };
+
+                    flaskRecognition.onend = function() {
+                        stopFlaskRecordingState();
+                    };
+
+                    flaskRecognition.start();
+                } catch (e) {
+                    console.error(e);
+                    alert("Could not start SpeechRecognition: " + e.message);
+                }
+            }
+        }
+
+        function stopFlaskRecordingState() {
+            isFlaskRecording = false;
+            const micBtn = document.getElementById('mic-btn');
+            const micStatus = document.getElementById('mic-status');
+            if (micBtn) {
+                micBtn.innerHTML = "🎙️ Speak Memo";
+                micBtn.style.backgroundColor = 'transparent';
+                micBtn.style.color = '';
+            }
+            if (micStatus) {
+                micStatus.style.display = 'none';
+            }
+        }
+
+        function simulateFlaskVoiceTranscription() {
+            const presets = [
+                "Deploy the modern CRUD database structures with SQLite and SQLAlchemy.",
+                "Review administrative pending accounts invitation approval systems.",
+                "Run database migration indexes on metadata columns for premium tasks.",
+                "Instantiate high-priority tasks and configure automated reminder thresholds."
+            ];
+            const chosen = presets[Math.floor(Math.random() * presets.length)];
+            const micBtn = document.getElementById('mic-btn');
+            const descInput = document.getElementById('desc-input');
+            const micStatus = document.getElementById('mic-status');
+
+            micBtn.innerHTML = "🎙️ Transcribing...";
+            micStatus.innerHTML = "📝 Memo transcribing live...";
+            micStatus.style.display = 'block';
+
+            setTimeout(() => {
+                const currentVal = descInput.value.trim();
+                descInput.value = currentVal ? currentVal + ' ' + chosen : chosen;
+                stopFlaskRecordingState();
+                micStatus.innerHTML = "🔴 Recording live... Speak into your microphone. Click &quot;Speak Memo&quot; to stop.";
+                alert("Simulated voice transcription successfully added to Task Description!");
+            }, 1200);
+        }
+
+        document.getElementById('taskflow-task-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('title-input').value;
+            const description = document.getElementById('desc-input').value;
+            const category_id = document.getElementById('category-select').value || null;
+            const priority = document.getElementById('priority-select').value;
+            const deadline = document.getElementById('deadline-input').value || null;
+            const status = document.getElementById('status-select').value;
+            const due_time = document.getElementById('due-time-input').value || null;
+
+            try {
+                const response = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        category_id: category_id ? parseInt(category_id) : null,
+                        priority,
+                        deadline,
+                        status,
+                        due_time
+                    })
+                });
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    const errPayload = await response.json();
+                    alert("Validation Error: " + errPayload.error);
+                }
+            } catch (err) {
+                console.error("Payload execution failed:", err);
+            }
+        });
+    </script>
+</body>
+</html>

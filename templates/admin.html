@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Manage Platform</title>
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070b13;
+            --card-bg: #111827;
+            --sidebar-bg: #0d1321;
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary-accent: #3b82f6;
+            --primary-hover: #2563eb;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 1.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-brand-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .menu-link:hover, .menu-link.active {
+            background-color: rgba(59, 130, 246, 0.08);
+            color: #60a5fa;
+        }
+
+        .main-wrapper {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-navbar {
+            height: 70px;
+            background-color: rgba(11, 18, 27, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .main-content {
+            padding: 2.25rem;
+        }
+
+        .admin-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+        }
+
+        .admin-card h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stats-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        }
+
+        .stats-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            font-family: var(--font-mono);
+        }
+
+        /* Tables/Inputs */
+        .table-custom {
+            color: var(--text-color);
+            vertical-align: middle;
+            font-size: 0.875rem;
+            margin-bottom: 0;
+        }
+
+        .table-custom th {
+            background-color: rgba(0,0,0,0.15) !important;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid var(--border-color) !important;
+            padding: 12px 15px;
+        }
+
+        .table-custom td {
+            background-color: transparent !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            padding: 12px 15px;
+        }
+
+        .form-control-custom {
+            background-color: #0c111e !important;
+            border: 1px solid var(--border-color) !important;
+            color: #ffffff !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+            padding: 0.55rem 0.85rem !important;
+        }
+
+        .form-label-custom {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .btn-sm-action {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+        }
+
+        .badge-custom {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+            padding: 0.25rem 0.55rem;
+            border-radius: 4px;
+        }
+
+        .badge-admin { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-editor { background-color: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .badge-user { background-color: rgba(107, 114, 128, 0.15); color: #d1d5db; border: 1px solid rgba(107, 114, 128, 0.3); }
+
+        .badge-active { background-color: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-pending { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .badge-deactivated { background-color: rgba(107, 114, 128, 0.15); color: #9ca3af; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Menu Panel -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <span style="font-size: 1.40rem;">🛡️</span>
+            <div class="sidebar-brand-text">Admin HUD</div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="/" class="menu-link">
+                📊 Return to Dashboard
+            </a>
+            <a href="/admin/dashboard" class="menu-link active">
+                ⚙️ Admin Management
+            </a>
+            <a href="/profile/edit" class="menu-link">
+                👤 Edit My Profile
+            </a>
+            <a href="/logout" class="menu-link text-danger mt-auto">
+                🚪 Logout
+            </a>
+        </div>
+        <div class="p-3 border-top border-secondary text-muted small" style="font-size: 11px;">
+            <div>Admin Center Security Level 3</div>
+        </div>
+    </div>
+
+    <!-- Main Content Panel wrapper -->
+    <div class="main-wrapper">
+        <!-- Top Navigation -->
+        <nav class="main-navbar">
+            <div class="fw-bold fs-5 text-white">⚙️ Platform Administrative Dashboard</div>
+            <div class="text-secondary small">Session status: <span class="badge bg-success">ACTIVE ADMIN</span></div>
+        </nav>
+
+        <!-- Container -->
+        <div class="main-content">
+            <!-- Flash notification block -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert" style="background-color: #111827; color: #fff; border: 1px solid var(--border-color);">
+                            {{ message }}
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Analytics Cards Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="form-label-custom">Total Registered Users</div>
+                        <div class="stats-value text-white">{{ users | length }}</div>
+                        <div class="small text-muted mt-1" style="font-size: 0.725rem;">Subscriber accounts</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="form-label-custom">Pending Registrants Approval</div>
+                        <!-- Count pending registration request codes -->
+                        {% set pending_codes_count = namespace(value=0) %}
+                        {% for code in codes %}
+                            {% if code.status == 'pending_approval' %}
+                                {% set pending_codes_count.value = pending_codes_count.value + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        <div class="stats-value text-warning">{{ pending_codes_count.value }}</div>
+                        <div class="small text-muted mt-1" style="font-size: 0.725rem;">Hold code requests</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="form-label-custom">Available Invites</div>
+                        {% set invites_count = namespace(value=0) %}
+                        {% for code in codes %}
+                            {% if code.status == 'active' and not code.is_used %}
+                                {% set invites_count.value = invites_count.value + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        <div class="stats-value text-info">{{ invites_count.value }}</div>
+                        <div class="small text-muted mt-1" style="font-size: 0.725rem;">Tokens ready</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="form-label-custom">Database Records Audit</div>
+                        <div class="stats-value text-success" style="font-size: 1.8rem;">
+                            <!-- Link to download report -->
+                            <a href="/admin/export/tasks" class="btn btn-outline-success btn-sm font-monospace py-1" style="font-size: 0.85rem;" title="Download details">
+                                📥 Export CRUD CSV
+                            </a>
+                        </div>
+                        <div class="small text-muted mt-1" style="font-size: 0.725rem;">Download auditing files</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management Section Split Form -->
+            <div class="row">
+                <!-- Left panel: Registration codes & invite details -->
+                <div class="col-lg-8 col-12">
+                    
+                    <!-- Generate invite codes -->
+                    <div class="admin-card">
+                        <h2>🔑 Generate Secure Invitation Entry Code</h2>
+                        <form action="/admin/generate-code" method="POST">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label-custom">Role Assignment</label>
+                                    <select name="role" class="form-select form-control-custom">
+                                        <option value="user" selected>Standard User</option>
+                                        <option value="editor">Editor</option>
+                                        <option value="admin">Administrator</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label-custom">Expiry Date</label>
+                                    <input type="date" name="expires_at" class="form-control form-control-custom">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label-custom">Usage Configuration</label>
+                                    <select name="is_one_time" class="form-select form-control-custom">
+                                        <option value="true" selected>Single-use Coupon</option>
+                                        <option value="false">Reusable Coupon</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <button type="submit" class="btn btn-primary w-full py-2 font-weight-bold" style="font-size: 0.825rem;">Generate Token</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Invitation code log table -->
+                    <div class="admin-card">
+                        <h2>📑 Active Invitation Access Tokens Listing</h2>
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Registration Code</th>
+                                        <th>Role Assigned</th>
+                                        <th>Rules / Expiry</th>
+                                        <th>Applicant Info</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if codes %}
+                                        {% for code in codes %}
+                                            <tr>
+                                                <td>
+                                                    <code class="text-info font-monospace fw-bold" style="font-size: 0.85rem;">{{ code.code }}</code>
+                                                </td>
+                                                <td>
+                                                    <span class="badge-custom badge-{{ code.role }}">{{ code.role.upper() }}</span>
+                                                </td>
+                                                <td>
+                                                    <div style="font-size: 0.775rem;">Type: {{ 'Single-use' if code.is_one_time else 'Reusable' }}</div>
+                                                    <div class="text-muted" style="font-size: 0.725rem;">
+                                                        {% if code.expires_at %}
+                                                            Expires: {{ code.expires_at.split('T')[0] }}
+                                                        {% else %}
+                                                            No date expiry limit
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    {% if code.requested_by_email %}
+                                                        <div class="fw-bold text-white small">{{ code.requested_by_name or 'Anonymous' }}</div>
+                                                        <div class="text-muted" style="font-size: 0.725rem;">{{ code.requested_by_email }}</div>
+                                                    {% else %}
+                                                        <span class="text-muted small">Admin Pre-authorized</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex gap-1">
+                                                        {% if code.status == 'pending_approval' %}
+                                                            <form action="/admin/codes/{{ code.id }}/approve" method="POST" class="m-0">
+                                                                <button type="submit" class="btn btn-emerald btn-success btn-sm py-0 px-2 btn-sm-action">Approve</button>
+                                                            </form>
+                                                            <form action="/admin/codes/{{ code.id }}/reject" method="POST" class="m-0">
+                                                                <button type="submit" class="btn btn-danger btn-sm py-0 px-2 btn-sm-action">Reject</button>
+                                                            </form>
+                                                        {% elif code.status == 'active' %}
+                                                            {% if code.is_used %}
+                                                                <span class="badge bg-secondary p-1 small text-uppercase" style="font-size: 8px;">Completed Use</span>
+                                                            {% else %}
+                                                                <form action="/admin/codes/{{ code.id }}/deactivate" method="POST" class="m-0">
+                                                                    <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1 btn-sm-action" style="font-size: 9px;">Deactivate</button>
+                                                                </form>
+                                                            {% endif %}
+                                                        {% elif code.status == 'deactivated' %}
+                                                            <form action="/admin/codes/{{ code.id }}/activate" method="POST" class="m-0">
+                                                                <button type="submit" class="btn btn-outline-success btn-sm py-0 px-1 btn-sm-action" style="font-size: 9px;">Activate</button>
+                                                            </form>
+                                                        {% else %}
+                                                            <span class="text-muted small text-uppercase" style="font-size: 9px;">{{ code.status }}</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted fst-italic py-3">No activation codes are generated yet. Fill out the token request form above.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- All Users Tasks Management Panel -->
+                    <div class="admin-card">
+                        <h2>📝 All User Tasks Platforms Monitoring</h2>
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Creator</th>
+                                        <th>Task Details</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Due/Deadline</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if tasks %}
+                                        {% for t in tasks %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-bold text-white small text-truncate" style="max-width: 120px;" title="{{ t.creator.email if t.creator else 'Unknown' }}">
+                                                        {{ t.creator.profile.full_name if t.creator and t.creator.profile else (t.creator.email if t.creator else 'Unknown') }}
+                                                    </div>
+                                                    <div class="text-muted" style="font-size: 0.725rem;">{{ t.creator.email if t.creator else '' }}</div>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-bold text-white small" style="max-width: 180px;">{{ t.title }}</div>
+                                                    {% if t.description %}
+                                                        <div class="text-muted small text-truncate" style="max-width: 180px;" title="{{ t.description }}">{{ t.description }}</div>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <span class="badge-custom badge-{{ 'admin' if t.priority == 'HIGH' else ('editor' if t.priority == 'MEDIUM' else 'user') }}">
+                                                        {{ t.priority or 'MEDIUM' }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {% if t.status == 'Completed' %}
+                                                        <span class="badge bg-success-subtle text-success border border-success px-2 py-0.5 rounded small" style="font-size: 10px;">Completed</span>
+                                                    {% elif t.status == 'In Progress' %}
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning px-2 py-0.5 rounded small" style="font-size: 10px;">In Progress</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary-subtle text-light border border-secondary px-2 py-0.5 rounded small" style="font-size: 10px;">Pending</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div style="font-size: 0.775rem;" class="fw-bold text-info">
+                                                        {{ t.deadline.strftime('%b %d, %Y') if t.deadline else 'No date' }}
+                                                    </div>
+                                                    {% if t.due_time %}
+                                                        <div class="text-muted" style="font-size: 0.725rem;">⏱️ {{ t.due_time }}</div>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <form action="/admin/tasks/{{ t.id }}/delete" method="POST" class="m-0" onsubmit="return confirm('Erase task &ldquo;{{ t.title }}&rdquo; permanently? This acts as an administrative override.');">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2 btn-sm-action">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted fst-italic py-3">No tasks have been created on this platform yet.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right panel: Quick manual user setup and password reset -->
+                <div class="col-lg-4 col-12">
+                    
+                    <!-- Save manual subscriber -->
+                    <div class="admin-card">
+                        <h2>👤 Manual Pre-authorize Subscriber</h2>
+                        <form action="/admin/users/create" method="POST">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label-custom">Email Coordinate *</label>
+                                    <input type="email" name="email" class="form-control form-control-custom" placeholder="subscriber@enterprise.com" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label-custom">Full Name (Label) *</label>
+                                    <input type="text" name="full_name" class="form-control form-control-custom" placeholder="Sasha Grey" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label-custom">Temporal Password *</label>
+                                    <input type="password" name="password" class="form-control form-control-custom" placeholder="password123" required autocomplete="new-password">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label-custom">Privilege Assignment</label>
+                                    <select name="role" class="form-select form-control-custom">
+                                        <option value="user" selected>Standard User</option>
+                                        <option value="editor">Editor / Reviewer</option>
+                                        <option value="admin">Administrator Link</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-primary btn-sm py-2 px-3 fw-bold w-full" style="font-size: 0.8rem;">Save User Account</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Subscribers List controllers -->
+                    <div class="admin-card">
+                        <h2>👥 Subscribers Roll Panel</h2>
+                        <div style="max-height: 480px; overflow-y: auto;" class="d-flex flex-column gap-3">
+                            {% if users %}
+                                {% for person in users %}
+                                    <div class="p-3 rounded border border-secondary" style="background-color: rgba(255,255,255,0.02)">
+                                        <div class="d-flex justify-content-between align-items-center pb-2 border-bottom border-secondary mb-2">
+                                            <div>
+                                                <div class="fw-bold text-white small text-truncate" style="max-width: 150px;">{{ person.profile.full_name or person.email }}</div>
+                                                <div class="text-secondary" style="font-size: 0.725rem;">{{ person.email }}</div>
+                                            </div>
+                                            <span class="badge bg-secondary text-uppercase" style="font-size: 8px;">{{ person.role }}</span>
+                                        </div>
+                                        
+                                        <!-- Interactive Roles dropdown and Toggle Status button -->
+                                        <div class="d-flex align-items-center justify-content-between gap-2 border-bottom border-secondary pb-2 mb-2">
+                                            <form action="/admin/users/{{ person.id }}/toggle-status" method="POST" class="m-0">
+                                                <button type="submit" class="btn btn-sm btn-outline-warning py-1 px-2" style="font-size: 10px;">
+                                                    {{ 'Block Access' if person.status == 'active' else 'Grant Access' }}
+                                                </button>
+                                            </form>
+
+                                            <form action="/admin/users/{{ person.id }}/set-role" method="POST" class="m-0 d-flex gap-1 align-items-center">
+                                                <select name="role" class="form-select form-control-custom py-0" style="font-size: 10px; height: 26px; width: 75px;">
+                                                    <option value="user" {% if person.role == 'user' %}selected{% endif %}>User</option>
+                                                    <option value="editor" {% if person.role == 'editor' %}selected{% endif %}>Editor</option>
+                                                    <option value="admin" {% if person.role == 'admin' %}selected{% endif %}>Admin</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-secondary btn-sm py-0 px-1" style="font-size: 9px; height: 24px;">Set</button>
+                                            </form>
+                                        </div>
+
+                                        <!-- Password reset form and Delete account form -->
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <!-- Password resetting -->
+                                            <form action="/admin/users/{{ person.id }}/reset-password" method="POST" class="m-0 d-flex gap-1">
+                                                <input type="password" name="new_password" placeholder="New pass..." required class="form-control form-control-custom py-0 px-1" style="font-size: 10px; height: 26px; width: 110px;" autocomplete="new-password">
+                                                <button type="submit" class="btn btn-info btn-sm py-0 px-1 text-white" style="font-size: 9px; height: 26px;">Reset</button>
+                                            </form>
+
+                                            <!-- Erase user -->
+                                            <form action="/admin/users/{{ person.id }}/delete" method="POST" class="m-0">
+                                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" style="font-size: 10px; font-weight: bold;" onclick="return confirm('Erase database record for this user account? This deletion is irreversible.');">🗑️ Erase</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center text-muted small py-3 fst-italic">No accounts created.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

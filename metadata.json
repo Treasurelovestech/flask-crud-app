@@ -1,0 +1,6 @@
+{
+  "name": "EduTrack",
+  "description": "A highly polished Nigerian Higher Education student registry and academic file system with advanced cohort navigation filters, real-time statistics, and full login controls.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
